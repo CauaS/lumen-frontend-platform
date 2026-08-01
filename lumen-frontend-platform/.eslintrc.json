@@ -1,0 +1,8 @@
+{
+  "env": {
+    "browser": true,   // Enables browser globals like setTimeout, window, document
+    "es2021": true
+  },
+  "extends": "eslint:recommended",
+  "rules": { }
+}
