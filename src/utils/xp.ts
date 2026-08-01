@@ -1,5 +1,6 @@
-import { XP_PER_LEVEL_BASE } from '../constants'
-import type { Difficulty } from '../types'
+import { XP_PER_LEVEL_BASE } from "@/constants"
+import { Difficulty } from "@/types"
+
 
 /**
  * Multipliers for different difficulty levels.

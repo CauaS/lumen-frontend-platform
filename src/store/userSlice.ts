@@ -1,8 +1,10 @@
 import type { PayloadAction } from '@reduxjs/toolkit'
 import { createSlice } from '@reduxjs/toolkit'
-import type { UserProfile, Path, QuestionType } from '../types'
-import { INITIAL_USER, ACHIEVEMENTS, PATHS } from '../constants'
+
 import { calculateNewLevel } from '../utils/xp'
+import { INITIAL_USER, PATHS, ACHIEVEMENTS } from '@/constants'
+import { UserProfile, QuestionType } from '@/types'
+import { Path } from 'react-router-dom'
 
 // Simplified initialState as INITIAL_USER now contains all required fields
 const initialState: UserProfile = INITIAL_USER

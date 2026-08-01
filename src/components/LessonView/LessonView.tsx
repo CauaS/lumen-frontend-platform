@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
-import { PATHS } from '../../constants'
+
 import type { LessonContent } from '../../services/geminiService'
 import { generateLessonContent } from '../../services/geminiService'
 import { Loader2 } from 'lucide-react'
@@ -9,6 +9,7 @@ import { useSelector, useDispatch } from 'react-redux'
 import type { RootState } from '../../store'
 import { markPathRead } from '../../store/userSlice'
 import { BackButton, HeroImage, Content } from './components'
+import { PATHS } from '@/constants'
 
 const LessonView: React.FC = () => {
   const { pathId } = useParams<{ pathId: string }>()

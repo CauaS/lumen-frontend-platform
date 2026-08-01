@@ -1,6 +1,7 @@
-import { RenderIcon } from '@/components/Icons'
+
 import { ACHIEVEMENTS } from '@/constants'
-import type { RootState } from '@/store'
+import { RenderIcon } from '@/src/components/Icons'
+import { RootState } from '@/src/store'
 import { Award } from 'lucide-react'
 import { useSelector } from 'react-redux'
 
