@@ -79,3 +79,29 @@ export interface UserProfile {
   lastVerseViewedAt?: string // ISO String
   dailyStreak: number
 }
+
+export interface LessonContent {
+  title: string
+  content: string[]
+  extraReadings: {
+    title: string
+    type: 'scripture' | 'topic'
+    value: string
+  }[]
+}
+
+export interface DailyVerse {
+  verse: string
+  reference: string
+  blessing: string
+  theme: string
+}
+
+export type Trail = Path
+export type PlayerStats = UserProfile
+
+export interface Answer {
+  questionId: string
+  selectedOption: number | string
+  isCorrect: boolean
+}

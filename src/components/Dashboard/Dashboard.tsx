@@ -1,11 +1,12 @@
 import React from 'react'
-import type { Path } from '../../types'
+
 import { Lock, BookOpen, Check, Play, ArrowRight, PenTool } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 import type { RootState } from '../../store'
 import MobilePathSection from './MobileView/MobilePathSection'
 import DesktopPathSection from './DesktopView/DesktopPathSection'
+import { Path } from '@/types'
 
 interface DashboardProps {
   paths: Path[]

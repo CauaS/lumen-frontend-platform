@@ -12,9 +12,10 @@ import LessonView from './src/components/LessonView/LessonView'
 import LevelUpOverlay from './src/components/LevelUpOverlay'
 import Profile from './src/components/Profile/Profile'
 import Quiz from './src/components/Quiz/Quiz'
-import { DailyVerse, getDailyVerse } from './src/services/geminiService'
+import { getDailyVerse, mockDailyVerse } from './src/mock/mockData'
 import { RootState } from './src/store'
 import { completeDailyVerse } from './src/store/userSlice'
+import { DailyVerse } from './types'
 
 
 const App: React.FC = () => {
@@ -40,7 +41,7 @@ const App: React.FC = () => {
       if (lastViewed !== today) {
         setLoadingVerse(true)
         const data = await getDailyVerse()
-        setDailyVerseData(data)
+        setDailyVerseData(mockDailyVerse)
         setShowDailyVerse(true)
         setLoadingVerse(false)
       }

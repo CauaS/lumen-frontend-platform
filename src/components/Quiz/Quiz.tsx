@@ -1,8 +1,6 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
-import type { Question, Difficulty, QuestionType } from '../../types'
-
-import { generateQuestionsForSubject } from '../../services/geminiService'
+import { generateQuestionsForSubject } from '../../mock/mockData'
 import { Loader2 } from 'lucide-react'
 import { useSelector, useDispatch } from 'react-redux'
 import type { RootState } from '../../store'
@@ -16,6 +14,7 @@ import FillBlankQuestion from './QuestionTypes/FillBlankQuestion'
 import MatchingQuestion from './QuestionTypes/MatchingQuestion'
 import OrderingQuestion from './QuestionTypes/OrderingQuestion'
 import { PATHS } from '@/constants'
+import { Difficulty, Question, QuestionType } from '@/types'
 
 const Quiz: React.FC = () => {
   const { subjectId } = useParams<{ subjectId: string }>()

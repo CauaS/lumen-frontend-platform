@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react'
 import { motion } from 'framer-motion'
-import type { DailyVerse } from '@/services/geminiService'
 import { Background, ProgressBar, CloseButton, Content } from './Components'
+import { DailyVerse } from '@/types'
 
 interface DailyVerseStoryProps {
   data: DailyVerse

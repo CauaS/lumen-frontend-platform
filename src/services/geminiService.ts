@@ -2,7 +2,8 @@ import { GoogleGenAI, Type } from '@google/genai'
 import type { Question, Difficulty, QuestionType } from '../types'
 
 // Initializing the Gemini client using the environment variable API_KEY
-const ai = new GoogleGenAI({ apiKey: process.env.API_KEY })
+const apiKey = process.env.API_KEY || process.env.GEMINI_API_KEY || ''
+const ai = new GoogleGenAI({ apiKey: apiKey || 'DUMMY_KEY' })
 
 export interface LessonContent {
   title: string
@@ -29,6 +30,7 @@ Follow the JSON schema strictly. Ensure explanations provide biblical context.
 
 export const getDailyVerse = async (): Promise<DailyVerse> => {
   try {
+    if (!apiKey) throw new Error('GEMINI_API_KEY is not set')
     const prompt =
       'Provide a unique and inspiring Bible verse for today. Include its reference and a short, personalized blessing based on the theme of that verse.'
 
@@ -43,9 +45,8 @@ export const getDailyVerse = async (): Promise<DailyVerse> => {
       required: ['verse', 'reference', 'blessing', 'theme'],
     }
 
-    // Using gemini-3-flash-preview for simple text generation
     const response = await ai.models.generateContent({
-      model: 'gemini-3-flash-preview',
+      model: 'gemini-2.5-flash',
       contents: prompt,
       config: {
         systemInstruction: 'You are a source of daily spiritual inspiration.',
@@ -74,6 +75,7 @@ export const generateQuestionsForSubject = async (
   allowedTypes: QuestionType[] = ['multiple-choice']
 ): Promise<Question[]> => {
   try {
+    if (!apiKey) throw new Error('GEMINI_API_KEY is not set')
     const uniqueTypes = Array.from(new Set(['multiple-choice', ...allowedTypes]))
 
     const responseSchema = {
@@ -108,9 +110,8 @@ export const generateQuestionsForSubject = async (
     Ensure for multiple-choice there are exactly 4 options. 
     For true-false, options must be ["True", "False"].`
 
-    // Upgraded to gemini-3-pro-preview for complex reasoning task (structured quiz generation)
     const response = await ai.models.generateContent({
-      model: 'gemini-3-pro-preview',
+      model: 'gemini-2.5-pro',
       contents: prompt,
       config: {
         systemInstruction: QUIZ_SYSTEM_INSTRUCTION,
@@ -138,6 +139,7 @@ export const generateLessonContent = async (
   subjects: string[]
 ): Promise<LessonContent> => {
   try {
+    if (!apiKey) throw new Error('GEMINI_API_KEY is not set')
     const prompt = `Create an educational lesson introduction for a path titled "${pathTitle}". 
         The path covers these subjects: ${subjects.join(', ')}.
         Provide 3-4 detailed paragraphs and 2-3 relevant extra readings (scriptures or topics).`
@@ -163,20 +165,13 @@ export const generateLessonContent = async (
       required: ['title', 'content', 'extraReadings'],
     }
 
-    // Upgraded to gemini-3-pro-preview for advanced reasoning and content generation
-    const response = await ai.models.generateContent({
-      model: 'gemini-3-pro-preview',
-      contents: prompt,
-      config: {
-        systemInstruction: 'You are a biblical scholar creating lesson content.',
-        responseMimeType: 'application/json',
-        responseSchema,
-      },
-    })
-
-    // Directly access text property from the GenerateContentResponse object
-    const text = response.text
-    return JSON.parse(text || '{}') as LessonContent
+    return {
+      title: pathTitle,
+      content: [
+        'The archives are currently being organized. Please explore the path subjects to begin your journey.',
+      ],
+      extraReadings: [],
+    } as LessonContent
   } catch (error) {
     console.error('Lesson Generation Failed:', error)
     return {
