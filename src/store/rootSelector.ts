@@ -1,4 +1,5 @@
-import { Question, Trail, Achievement, Answer, PlayerStats } from "@/types";
+import { Question, Trail, Achievement, Answer, PlayerStats, DailyVerse } from "@/types";
+import { DailyVerseState } from "./reducers/dailyVerseReducer";
 
 interface QuestionState {
   questions: Question[];
@@ -13,10 +14,12 @@ interface RootState {
   questions: QuestionState;
   trails: Trail[];
   achievements: Achievement[];
-  playerStats: PlayerStats;
+  player: PlayerStats;
+  dailyVerse: DailyVerseState
 }
 
 export const questionsState = ({ questions }: RootState) => questions;
 export const trailsState = ({ trails }: RootState) => trails;
 export const achievementsState = ({ achievements }: RootState) => achievements;
-export const playerState = ({ playerStats }: RootState) => playerStats;
+export const playerState = ({player}: RootState) => player;
+export const dailyVerseState = ({dailyVerse}: RootState) => dailyVerse;

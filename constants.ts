@@ -1,6 +1,15 @@
-import type { Path, Achievement, UserProfile } from './types'
+import type { Path, Achievement, UserProfile, DailyVerse } from './types'
 import { BookOpen, Shield, Zap, Star, Crown, Heart } from 'lucide-react' // We will use names to map icons
 
+export const DAILY_VERSE: DailyVerse = {
+  verse:
+    'The Lord bless you and keep you; the Lord make his face shine on you and be gracious to you.',
+  reference: 'Numbers 6:24-25',
+  blessing: "May you feel God's presence guiding every step of your journey today.",
+  theme: 'Blessing',
+}
+
+export const mockDailyVerse = DAILY_VERSE
 // Added missing dailyStreak: 0 property to satisfy the UserProfile interface
 export const INITIAL_USER: UserProfile = {
   name: 'Disciple',

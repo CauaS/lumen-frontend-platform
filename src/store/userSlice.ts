@@ -5,6 +5,7 @@ import { calculateNewLevel } from '../utils/xp'
 import { INITIAL_USER, PATHS, ACHIEVEMENTS } from '@/constants'
 import { UserProfile, QuestionType } from '@/types'
 import { Path } from 'react-router-dom'
+import { completeDailyVerse } from './reducers/dailyVerseReducer'
 
 // Simplified initialState as INITIAL_USER now contains all required fields
 const initialState: UserProfile = INITIAL_USER
@@ -38,42 +39,7 @@ const userSlice = createSlice({
       state.customPaths.push(action.payload)
       checkAchievements(state)
     },
-    completeDailyVerse: state => {
-      const now = new Date()
-      const today = now.toISOString().split('T')[0]
-      const lastDate = state.lastVerseViewedAt?.split('T')[0]
-
-      if (lastDate === today) return // Already rewarded today
-
-      // Calculate XP
-      const baseXP = 50
-      const streakBonus = Math.min(state.dailyStreak * 5, 50) // Max 50 bonus
-      const totalEarned = baseXP + streakBonus
-
-      // Update Streak
-      if (lastDate) {
-        const yesterday = new Date(now)
-        yesterday.setDate(now.getDate() - 1)
-        const yesterdayStr = yesterday.toISOString().split('T')[0]
-
-        if (lastDate === yesterdayStr) {
-          state.dailyStreak += 1
-        } else {
-          state.dailyStreak = 1
-        }
-      } else {
-        state.dailyStreak = 1
-      }
-
-      state.lastVerseViewedAt = now.toISOString()
-
-      // Award XP
-      const { level, xp } = calculateNewLevel(state.level, state.xp, totalEarned)
-      state.level = level
-      state.xp = xp
-
-      checkAchievements(state)
-    },
+   
     completeQuiz: (
       state,
       action: PayloadAction<{ xpEarned: number; correctCount: number; subjectId: string }>
@@ -94,6 +60,44 @@ const userSlice = createSlice({
 
       checkAchievements(state)
     },
+  },
+    extraReducers: builder => {
+      builder.addCase(completeDailyVerse, state => {
+        const now = new Date()
+        const today = now.toISOString().split('T')[0]
+        const lastDate = state.lastVerseViewedAt?.split('T')[0]
+        console.log(lastDate)
+        if (lastDate === today) return // Already rewarded today
+
+        // Calculate XP
+        const baseXP = 50
+        const streakBonus = Math.min(state.dailyStreak * 5, 50) // Max 50 bonus
+        const totalEarned = baseXP + streakBonus
+
+        // Update Streak
+        if (lastDate) {
+          const yesterday = new Date(now)
+          yesterday.setDate(now.getDate() - 1)
+          const yesterdayStr = yesterday.toISOString().split('T')[0]
+
+          if (lastDate === yesterdayStr) {
+            state.dailyStreak += 1
+          } else {
+            state.dailyStreak = 1
+          }
+        } else {
+          state.dailyStreak = 1
+        }
+
+        state.lastVerseViewedAt = now.toISOString()
+
+        // Award XP
+        const { level, xp } = calculateNewLevel(state.level, state.xp, totalEarned)
+        state.level = level
+        state.xp = xp
+
+        checkAchievements(state)
+      })
   },
 })
 
@@ -121,7 +125,6 @@ export const {
   markPathRead,
   completeQuiz,
   createPath,
-  completeDailyVerse,
 } = userSlice.actions
 
 export default userSlice.reducer

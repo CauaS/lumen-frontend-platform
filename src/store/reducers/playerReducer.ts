@@ -9,8 +9,11 @@ export const playerSlice = createSlice({
     updatePlayer: (state, action: PayloadAction<Partial<UserProfile>>) => {
       return { ...state, ...action.payload }
     },
+    populatePlayerProfile: (state, action: PayloadAction<UserProfile>) => {
+      return { ...state, ...action.payload }
+    },
   },
 })
 
-export const { updatePlayer } = playerSlice.actions
+export const { updatePlayer, populatePlayerProfile } = playerSlice.actions
 export default playerSlice.reducer

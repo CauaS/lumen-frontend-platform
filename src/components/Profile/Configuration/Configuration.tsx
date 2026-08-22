@@ -14,7 +14,8 @@ import {
 import { useSelector, useDispatch } from 'react-redux'
 import type { RootState } from '../../../store'
 import { toggleRetryPreference, toggleQuestionTypePreference } from '../../../store/userSlice'
-import type { QuestionType } from '../../../types'
+import type { QuestionType } from '@/types'
+
 
 interface ConfigurationProps {
   onClose: (show: boolean) => void
