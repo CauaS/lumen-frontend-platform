@@ -1,6 +1,4 @@
 import React, { useState } from 'react'
-import { useSelector, useDispatch } from 'react-redux'
-import type { RootState } from '../../store'
 import Configuration from './Configuration/Configuration'
 import Header from './Header/Header'
 import KnowledgeMastery from './Content/knowledgeMastery/knowledgeMastery'
@@ -8,10 +6,6 @@ import Achievements from './Content/Achievements/Achievements'
 import Statistics from './Content/Statistics/Statistics'
 
 const Profile: React.FC = () => {
-  const user = useSelector((state: RootState) => state.user)
-
-  const [isEditingName, setIsEditingName] = useState(false)
-  const [editName, setEditName] = useState(user.name)
   const [showConfig, setShowConfig] = useState(false)
 
   return (

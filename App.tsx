@@ -14,15 +14,25 @@ import Profile from './src/components/Profile/Profile'
 import Quiz from './src/components/Quiz/Quiz'
 import { getDailyVerse, mockDailyVerse } from './src/mock/mockData'
 import { RootState } from './src/store'
-import { completeDailyVerse } from './src/store/userSlice'
-import { DailyVerse } from './types'
+import type { DailyVerse } from './types'
+import { useAppDispatch } from './src/store/hook'
+import { initializeDailyVersePage } from './src/asyncActions/initializeDailyVersePage'
+import { dailyVerseSelector } from './src/store/selectors/dailyVerseSelector'
+import {
+  handleClose,
+  handleComplete,
+  handleLoading,
+  handleVisibility,
+  DailyVerseState,
+  completeDailyVerse,
+} from './src/store/reducers/dailyVerseReducer'
 
 
 const App: React.FC = () => {
-  const dispatch = useDispatch()
+  const dispatch = useAppDispatch()
   const navigate = useNavigate()
   const user = useSelector((state: RootState) => state.user)
-
+  const dailyVerse = useSelector(dailyVerseSelector);
   const [showLevelUp, setShowLevelUp] = useState(false)
   const [showDailyVerse, setShowDailyVerse] = useState(false)
   const [dailyVerseData, setDailyVerseData] = useState<DailyVerse | null>(null)
@@ -39,26 +49,25 @@ const App: React.FC = () => {
       const lastViewed = user.lastVerseViewedAt?.split('T')[0]
 
       if (lastViewed !== today) {
-        setLoadingVerse(true)
-        const data = await getDailyVerse()
-        setDailyVerseData(mockDailyVerse)
-        setShowDailyVerse(true)
-        setLoadingVerse(false)
+        dispatch(handleLoading(true))
+        await dispatch(initializeDailyVersePage())
+        dispatch(handleVisibility(true))
+        dispatch(handleLoading(false))
       }
     }
 
     checkDailyVerse()
-  }, [user.lastVerseViewedAt])
+  }, [user.lastVerseViewedAt, dispatch])
 
   const handleCompleteVerse = () => {
     dispatch(completeDailyVerse())
-    setShowDailyVerse(false)
+    dispatch(handleComplete())
     // Navigate to dashboard as requested
     navigate('/')
   }
 
   const handleCloseVerse = () => {
-    setShowDailyVerse(false)
+    dispatch(handleClose())
     // Also navigate to dashboard when closed on the final screen
     navigate('/')
   }
@@ -131,9 +140,9 @@ const App: React.FC = () => {
   return (
     <div className="min-h-screen bg-biblical-main text-biblical-text font-sans selection:bg-biblical-orange selection:text-white transition-colors duration-300">
       {/* Daily Verse Story */}
-      {showDailyVerse && dailyVerseData && (
+      {dailyVerse?.isVisible && (dailyVerse.data || dailyVerse.verse) && (
         <DailyVerseStory
-          data={dailyVerseData}
+          data={dailyVerse.data || {} as DailyVerse}
           streak={user.dailyStreak + 1} // Anticipating the new streak
           onComplete={handleCompleteVerse}
           onClose={handleCloseVerse}
@@ -141,7 +150,7 @@ const App: React.FC = () => {
       )}
 
       {/* Loading Overlay for Verse Fetching */}
-      {loadingVerse && (
+      {dailyVerse.isLoading && (
         <div className="fixed inset-0 z-[110] bg-black/50 backdrop-blur-sm flex items-center justify-center">
           <Loader2 className="w-10 h-10 text-biblical-orange animate-spin" />
         </div>

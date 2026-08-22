@@ -2,20 +2,38 @@ import React, { useState, useEffect, useCallback } from 'react'
 import { motion } from 'framer-motion'
 import { Background, ProgressBar, CloseButton, Content } from './Components'
 import { DailyVerse } from '@/types'
+import { dailyVerseSelector } from '@/src/store/selectors/dailyVerseSelector'
+import { playerSelector } from '@/src/store/selectors/playerSelectors'
+import { useSelector } from 'react-redux'
+import { useAppDispatch } from '@/src/store/hook'
+import { readAloud } from '@/src/store/reducers/dailyVerseReducer'
 
 interface DailyVerseStoryProps {
-  data: DailyVerse
-  streak: number
+  data?: DailyVerse
+  streak?: number
   onComplete: () => void
   onClose: () => void
 }
 
 const STORY_DURATION = 8000 // 8 seconds per slide
 
-const DailyVerseStory: React.FC<DailyVerseStoryProps> = ({ data, streak, onComplete, onClose }) => {
+const DailyVerseStory: React.FC<DailyVerseStoryProps> = ({
+  data: propData,
+  streak: propStreak,
+  onComplete,
+  onClose,
+}) => {
+  const dailyVerse = useSelector(dailyVerseSelector)
+  const player = useSelector(playerSelector)
+  const dispatch = useAppDispatch();
+
+  // Use props if provided, otherwise fallback to redux state
+  const data: DailyVerse = propData || (dailyVerse as DailyVerse) || {}
+  const streak = propStreak !== undefined ? propStreak : (player?.dailyStreak || 0) + 1
   const [currentIndex, setCurrentIndex] = useState(0)
   const [progress, setProgress] = useState(0)
-  const [isReading, setIsReading] = useState(false)
+  //const [isReading, setIsReading] = useState(false)
+  const isReading = Boolean(dailyVerse?.isReading)
 
   const numSlides = 2
 
@@ -51,14 +69,9 @@ const DailyVerseStory: React.FC<DailyVerseStoryProps> = ({ data, streak, onCompl
     return () => clearInterval(timer)
   }, [currentIndex, next])
 
-  const readAloud = (e: React.MouseEvent) => {
+  const handleReadAloud = (e: React.MouseEvent) => {
     e.stopPropagation() // Prevent trigger navigation
-    if (!window.speechSynthesis) return
-    window.speechSynthesis.cancel()
-    const utterance = new SpeechSynthesisUtterance(`${data.verse}. ${data.reference}`)
-    utterance.onstart = () => setIsReading(true)
-    utterance.onend = () => setIsReading(false)
-    window.speechSynthesis.speak(utterance)
+    dispatch(readAloud(`${data.verse}. ${data.reference}`))
   }
 
   const handleCompleteClick = (e: React.MouseEvent) => {
@@ -74,7 +87,7 @@ const DailyVerseStory: React.FC<DailyVerseStoryProps> = ({ data, streak, onCompl
       className="fixed inset-0 z-[100] bg-black flex items-center justify-center overflow-hidden"
     >
       {/* Background with Blur */}
-      <Background reference={data.reference} />
+      <Background reference={data?.reference} />
 
       <div className="relative z-10 w-full max-w-md h-full md:h-[90vh] md:rounded-3xl overflow-hidden flex flex-col shadow-2xl">
         {/* Progress Bars */}
@@ -95,7 +108,7 @@ const DailyVerseStory: React.FC<DailyVerseStoryProps> = ({ data, streak, onCompl
           data={data}
           streak={streak}
           isReading={isReading}
-          readAloud={readAloud}
+          readAloud={handleReadAloud}
           handleCompleteClick={handleCompleteClick}
         />
       </div>

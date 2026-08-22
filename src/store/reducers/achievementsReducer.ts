@@ -5,8 +5,8 @@ export const achievementsSlice = createSlice({
   name: 'achievements',
   initialState: [] as Achievement[],
   reducers: {
-    populateAchievements: (_state, action: PayloadAction<Achievement[]>) => {
-      return action.payload
+    populateAchievements: (state, action: PayloadAction<Achievement[]>) => {
+      return { ...state, ...action.payload }
     },
   },
 })
