@@ -1,17 +1,17 @@
 import React from 'react'
 import { motion } from 'framer-motion'
 import { useSelector } from 'react-redux'
-import type { RootState } from '../../../../store'
+import { playerSelector } from '../../../../store/selectors/playerSelectors'
 import { BarChart2 } from 'lucide-react'
 import { PATHS } from '@/constants'
 
 const KnowledgeMastery: React.FC = () => {
-  const user = useSelector((state: RootState) => state.user)
+  const player = useSelector(playerSelector)
   // Calculate Mastery per Path
   const masteryData = PATHS.map(path => {
     const totalSubjects = path.subjects.length
     const completedSubjects = path.subjects.filter(s =>
-      user.completedSubjectIds.includes(s.id)
+      player.completedSubjectIds.includes(s.id)
     ).length
     const percentage = totalSubjects > 0 ? (completedSubjects / totalSubjects) * 100 : 0
 

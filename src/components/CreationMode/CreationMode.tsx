@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useDispatch } from 'react-redux'
-import { createPath } from '../../store/userSlice'
-import type { Path, Subject, Question } from '../../types'
+import { createPath } from '../../store/reducers/playerReducer'
+import type { Path, Subject, Question } from '@/types'
 import {
   ArrowLeft,
   Save,

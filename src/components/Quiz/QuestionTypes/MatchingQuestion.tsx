@@ -1,5 +1,6 @@
 import type { Question } from '@/types'
 import React, { useState, useEffect } from 'react'
+import { isMatchingPairCorrect } from '@/src/utils/answerValidation'
 
 interface QuestionProps {
   question: Question
@@ -60,7 +61,7 @@ const MatchingQuestion: React.FC<QuestionProps> = ({
           if (showResult) {
             // Correct match?
             const userRight = matches[pair.left]
-            if (userRight === pair.right)
+            if (isMatchingPairCorrect(userRight, pair.right))
               style = 'bg-green-50 dark:bg-green-900/20 border-green-500'
             else style = 'bg-red-50 dark:bg-red-900/20 border-red-500'
           } else {
@@ -96,7 +97,7 @@ const MatchingQuestion: React.FC<QuestionProps> = ({
             if (matchedLeftKey) {
               // Check if the pair is actually correct
               const originalPair = pairs.find(p => p.left === matchedLeftKey)
-              if (originalPair?.right === pair.right)
+              if (isMatchingPairCorrect(originalPair?.right, pair.right))
                 style = 'bg-green-50 dark:bg-green-900/20 border-green-500'
               else style = 'bg-red-50 dark:bg-red-900/20 border-red-500'
             }

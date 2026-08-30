@@ -1,5 +1,6 @@
 import React from 'react'
 import type { Question } from '@/types'
+import { isFillBlankCorrect } from '@/src/utils/answerValidation'
 
 interface QuestionProps {
   question: Question
@@ -32,7 +33,7 @@ const FillBlankQuestion: React.FC<QuestionProps> = ({
           className={`mx-2 bg-biblical-card border-b-2 font-sans font-bold text-center w-40 px-2 py-1 focus:outline-none transition-colors
              ${
                showResult
-                 ? userAnswer?.toLowerCase().trim() === question.correctAnswer?.toLowerCase().trim()
+                 ? isFillBlankCorrect(userAnswer, question.correctAnswer)
                    ? 'border-green-500 text-green-600'
                    : 'border-red-500 text-red-500'
                  : 'border-biblical-orange text-biblical-text focus:border-orange-600'
@@ -43,7 +44,7 @@ const FillBlankQuestion: React.FC<QuestionProps> = ({
       </div>
 
       {showResult &&
-        userAnswer?.toLowerCase().trim() !== question.correctAnswer?.toLowerCase().trim() && (
+        !isFillBlankCorrect(userAnswer, question.correctAnswer) && (
           <div className="mt-4 text-green-600 dark:text-green-400 font-bold animate-in fade-in">
             Correct answer: {question.correctAnswer}
           </div>

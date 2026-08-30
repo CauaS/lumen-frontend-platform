@@ -12,8 +12,8 @@ import {
   Puzzle,
 } from 'lucide-react'
 import { useSelector, useDispatch } from 'react-redux'
-import type { RootState } from '../../../store'
-import { toggleRetryPreference, toggleQuestionTypePreference } from '../../../store/userSlice'
+import { playerSelector } from '../../../store/selectors/playerSelectors'
+import { toggleRetryPreference, toggleQuestionTypePreference } from '../../../store/reducers/playerReducer'
 import type { QuestionType } from '@/types'
 
 
@@ -22,7 +22,7 @@ interface ConfigurationProps {
   showConfig: boolean
 }
 const Configuration: React.FC<ConfigurationProps> = ({ onClose, showConfig }) => {
-  const user = useSelector((state: RootState) => state.user)
+  const player = useSelector(playerSelector)
   const dispatch = useDispatch()
 
   const handleToggleRetry = () => {
@@ -118,10 +118,10 @@ const Configuration: React.FC<ConfigurationProps> = ({ onClose, showConfig }) =>
 
                   <button
                     onClick={handleToggleRetry}
-                    className={`relative inline-flex h-8 w-14 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-biblical-orange focus:ring-offset-2 focus:ring-offset-biblical-main ${user.preferences?.allowRetry ? 'bg-biblical-orange' : 'bg-biblical-highlight border border-biblical-border'}`}
+                    className={`relative inline-flex h-8 w-14 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-biblical-orange focus:ring-offset-2 focus:ring-offset-biblical-main ${player.preferences?.allowRetry ? 'bg-biblical-orange' : 'bg-biblical-highlight border border-biblical-border'}`}
                   >
                     <span
-                      className={`inline-block h-6 w-6 transform rounded-full bg-white shadow transition-transform ${user.preferences?.allowRetry ? 'translate-x-7' : 'translate-x-1'}`}
+                      className={`inline-block h-6 w-6 transform rounded-full bg-white shadow transition-transform ${player.preferences?.allowRetry ? 'translate-x-7' : 'translate-x-1'}`}
                     />
                   </button>
                 </div>
@@ -157,10 +157,10 @@ const Configuration: React.FC<ConfigurationProps> = ({ onClose, showConfig }) =>
                       </div>
                       <button
                         onClick={() => handleToggleType(opt.id)}
-                        className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${user.preferences?.questionTypes?.[opt.id] ? 'bg-biblical-orange' : 'bg-gray-300 dark:bg-gray-700'}`}
+                        className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${player.preferences?.questionTypes?.[opt.id] ? 'bg-biblical-orange' : 'bg-gray-300 dark:bg-gray-700'}`}
                       >
                         <span
-                          className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${user.preferences?.questionTypes?.[opt.id] ? 'translate-x-6' : 'translate-x-1'}`}
+                          className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${player.preferences?.questionTypes?.[opt.id] ? 'translate-x-6' : 'translate-x-1'}`}
                         />
                       </button>
                     </div>

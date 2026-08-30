@@ -1,9 +1,9 @@
-import type { RootState } from '@/store'
+import { playerSelector } from '@/src/store/selectors/playerSelectors'
 import { TrendingUp } from 'lucide-react'
 import { useSelector } from 'react-redux'
 
 const Statistics: React.FC = () => {
-  const user = useSelector((state: RootState) => state.user)
+  const player = useSelector(playerSelector)
   return (
     <div className="space-y-6">
       <div>
@@ -16,8 +16,8 @@ const Statistics: React.FC = () => {
             <div className="flex justify-between text-sm mb-1">
               <span className="text-biblical-muted">Accuracy</span>
               <span className="font-bold text-biblical-text">
-                {user.totalQuestionsAnswered > 0
-                  ? Math.round((user.correctAnswers / user.totalQuestionsAnswered) * 100)
+                {player.totalQuestionsAnswered > 0
+                  ? Math.round((player.correctAnswers / player.totalQuestionsAnswered) * 100)
                   : 0}
                 %
               </span>
@@ -26,7 +26,7 @@ const Statistics: React.FC = () => {
               <div
                 className="h-full bg-green-500 rounded-full"
                 style={{
-                  width: `${user.totalQuestionsAnswered > 0 ? (user.correctAnswers / user.totalQuestionsAnswered) * 100 : 0}%`,
+                  width: `${player.totalQuestionsAnswered > 0 ? (player.correctAnswers / player.totalQuestionsAnswered) * 100 : 0}%`,
                 }}
               />
             </div>
@@ -34,7 +34,7 @@ const Statistics: React.FC = () => {
 
           <div className="flex justify-between items-center py-2 border-b border-biblical-border">
             <span className="text-biblical-muted">Subjects Completed</span>
-            <span className="font-bold text-biblical-text">{user.completedSubjectIds.length}</span>
+            <span className="font-bold text-biblical-text">{player.completedSubjectIds.length}</span>
           </div>
 
           <div className="flex justify-between items-center py-2">

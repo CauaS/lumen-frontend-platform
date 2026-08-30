@@ -31,14 +31,14 @@ import {
 const App: React.FC = () => {
   const dispatch = useAppDispatch()
   const navigate = useNavigate()
-  const user = useSelector((state: RootState) => state.user)
+  const player = useSelector((state: RootState) => state.player)
   const dailyVerse = useSelector(dailyVerseSelector);
   const [showLevelUp, setShowLevelUp] = useState(false)
   const [showDailyVerse, setShowDailyVerse] = useState(false)
   const [dailyVerseData, setDailyVerseData] = useState<DailyVerse | null>(null)
   const [loadingVerse, setLoadingVerse] = useState(false)
   const [theme, setTheme] = useState<'light' | 'dark'>('dark')
-  const prevLevelRef = useRef(user.level)
+  const prevLevelRef = useRef(player.level)
 
   const location = useLocation()
 
@@ -46,7 +46,7 @@ const App: React.FC = () => {
   useEffect(() => {
     const checkDailyVerse = async () => {
       const today = new Date().toISOString().split('T')[0]
-      const lastViewed = user.lastVerseViewedAt?.split('T')[0]
+      const lastViewed = player.lastVerseViewedAt?.split('T')[0]
 
       if (lastViewed !== today) {
         dispatch(handleLoading(true))
@@ -57,7 +57,7 @@ const App: React.FC = () => {
     }
 
     checkDailyVerse()
-  }, [user.lastVerseViewedAt, dispatch])
+  }, [player.lastVerseViewedAt, dispatch])
 
   const handleCompleteVerse = () => {
     dispatch(completeDailyVerse())
@@ -74,25 +74,25 @@ const App: React.FC = () => {
 
   // Watch for Level Up
   useEffect(() => {
-    if (user.level > prevLevelRef.current) {
+    if (player.level > prevLevelRef.current) {
       setShowLevelUp(true)
-      prevLevelRef.current = user.level
+      prevLevelRef.current = player.level
     }
-  }, [user.level])
+  }, [player.level])
 
   // XP Animation Logic
   const calculateTotalXP = (level: number, xp: number) => {
     return (XP_PER_LEVEL_BASE * (level - 1) * level) / 2 + xp
   }
 
-  const targetTotalXP = calculateTotalXP(user.level, user.xp)
+  const targetTotalXP = calculateTotalXP(player.level, player.xp)
   const xpSpring = useSpring(targetTotalXP, { stiffness: 40, damping: 20 })
 
   const [displayState, setDisplayState] = useState({
-    level: user.level,
-    xp: user.xp,
-    progress: (user.xp / (user.level * XP_PER_LEVEL_BASE)) * 100,
-    nextLevelThreshold: user.level * XP_PER_LEVEL_BASE,
+    level: player.level,
+    xp: player.xp,
+    progress: (player.xp / (player.level * XP_PER_LEVEL_BASE)) * 100,
+    nextLevelThreshold: player.level * XP_PER_LEVEL_BASE,
   })
 
   useEffect(() => {
@@ -143,7 +143,7 @@ const App: React.FC = () => {
       {dailyVerse?.isVisible && (dailyVerse.data || dailyVerse.verse) && (
         <DailyVerseStory
           data={dailyVerse.data || {} as DailyVerse}
-          streak={user.dailyStreak + 1} // Anticipating the new streak
+          streak={player.dailyStreak + 1} // Anticipating the new streak
           onComplete={handleCompleteVerse}
           onClose={handleCloseVerse}
         />
@@ -159,7 +159,7 @@ const App: React.FC = () => {
       {/* Level Up Overlay */}
       <LevelUpOverlay
         show={showLevelUp}
-        newLevel={user.level}
+        newLevel={player.level}
         onClose={() => setShowLevelUp(false)}
       />
 

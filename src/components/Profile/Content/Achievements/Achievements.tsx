@@ -1,12 +1,12 @@
 
 import { ACHIEVEMENTS } from '@/constants'
 import { RenderIcon } from '@/src/components/Icons'
-import { RootState } from '@/src/store'
+import { playerSelector } from '@/src/store/selectors/playerSelectors'
 import { Award } from 'lucide-react'
 import { useSelector } from 'react-redux'
 
 const Achievements: React.FC = () => {
-  const user = useSelector((state: RootState) => state.user)
+  const player = useSelector(playerSelector)
   return (
     <div>
       <div className="flex items-center gap-2 mb-4">
@@ -16,7 +16,7 @@ const Achievements: React.FC = () => {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {ACHIEVEMENTS.map(ach => {
-          const isUnlocked = user.unlockedAchievements.includes(ach.id)
+          const isUnlocked = player.unlockedAchievements.includes(ach.id)
           return (
             <div
               key={ach.id}

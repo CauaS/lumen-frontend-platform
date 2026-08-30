@@ -15,9 +15,9 @@ interface DashboardProps {
 const Dashboard: React.FC<DashboardProps> = ({ paths: systemPaths }) => {
   const navigate = useNavigate()
 
-  const completedSubjectIds = useSelector((state: RootState) => state.user.completedSubjectIds)
-  const readPathIds = useSelector((state: RootState) => state.user.readPathIds)
-  const customPaths = useSelector((state: RootState) => state.user.customPaths)
+  const completedSubjectIds = useSelector((state: RootState) => state.player.completedSubjectIds)
+  const readPathIds = useSelector((state: RootState) => state.player.readPathIds)
+  const customPaths = useSelector((state: RootState) => state.player.customPaths)
 
   const navigateToLesson = (pathId: string) => navigate(`/lesson/${pathId}`)
   const navigateToQuiz = (subjectId: string) => navigate(`/quiz/${subjectId}`)

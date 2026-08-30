@@ -28,7 +28,7 @@ const DailyVerseStory: React.FC<DailyVerseStoryProps> = ({
   const dispatch = useAppDispatch();
 
   // Use props if provided, otherwise fallback to redux state
-  const data: DailyVerse = propData || (dailyVerse as DailyVerse) || {}
+  const data: DailyVerse = propData || (dailyVerse as DailyVerse) || ({} as DailyVerse)
   const streak = propStreak !== undefined ? propStreak : (player?.dailyStreak || 0) + 1
   const [currentIndex, setCurrentIndex] = useState(0)
   const [progress, setProgress] = useState(0)

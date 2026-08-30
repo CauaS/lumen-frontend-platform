@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 interface QuestionProps {
   foundSubject?: { title: string }
   currentIndex: number
-  questions: { length: number }[]
+  questions: { length: number }
   currentQ: { text: string; explanation: string }
   retryFeedback?: string
   showResult: boolean

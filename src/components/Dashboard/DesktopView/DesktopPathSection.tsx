@@ -1,5 +1,6 @@
 import type { Path } from '@/types'
 import { Check, BookOpen, Play, ArrowRight, Lock } from 'lucide-react'
+import { isSubjectUnlocked } from '@/src/utils/pathProgress'
 
 interface SectionProps {
   path: Path
@@ -70,13 +71,7 @@ const DesktopPathSection: React.FC<SectionProps> = ({
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {path.subjects.map((subject, i) => {
             const isCompleted = completedSubjectIds.includes(subject.id)
-            // Desktop logic: Unlocked if prev subject complete OR (if first subject) path is read
-            let isUnlocked = false
-            if (i === 0) {
-              isUnlocked = isPathRead
-            } else {
-              isUnlocked = completedSubjectIds.includes(path.subjects[i - 1].id)
-            }
+            const isUnlocked = isSubjectUnlocked(i, path.subjects, completedSubjectIds, isPathRead)
 
             return (
               <button

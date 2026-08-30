@@ -1,15 +1,17 @@
 import { configureStore } from '@reduxjs/toolkit'
-import userReducer from './userSlice'
-import playerReducer from "./reducers/playerReducer"
-import achievementsReducer from "./reducers/achievementsReducer"
-import dailyVerseReducer from "./reducers/dailyVerseReducer"
+import playerReducer from './reducers/playerReducer'
+import achievementsReducer from './reducers/achievementsReducer'
+import dailyVerseReducer from './reducers/dailyVerseReducer'
+import questionsReducer from './reducers/questionsReducer'
+import trailsReducer from './reducers/trailsReducer'
 
 export const store = configureStore({
   reducer: {
-    user: userReducer,
     player: playerReducer,
     achievements: achievementsReducer,
     dailyVerse: dailyVerseReducer,
+    questions: questionsReducer,
+    trails: trailsReducer,
   },
 })
 

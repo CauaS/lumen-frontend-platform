@@ -1,17 +1,12 @@
 import { createAsyncThunk } from '@reduxjs/toolkit'
 import { populateAchievements } from '../store/reducers/achievementsReducer'
-import { ACHIEVEMENTS } from '@/constants'
+import { achievementsService } from '../services'
 import type { Achievement } from '@/types'
 
 export const initializeAchievementsPage = createAsyncThunk(
   'achievements/populateAchievements',
-  async (playerId: string,{ dispatch }) => {
-    const mockAchievementsData: Achievement[] = ACHIEVEMENTS
-    const achievementsResponse = new Response(JSON.stringify(mockAchievementsData), {
-      status: 200,
-      headers: { 'Content-Type': 'application/json' },
-    })
-    const achievementsData: Achievement[] = await achievementsResponse.json()
+  async (_arg: void | string, { dispatch }) => {
+    const achievementsData: Achievement[] = await achievementsService.fetchAchievements()
     dispatch(populateAchievements(achievementsData))
     return achievementsData
   }

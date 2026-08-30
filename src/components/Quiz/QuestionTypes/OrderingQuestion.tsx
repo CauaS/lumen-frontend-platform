@@ -2,12 +2,14 @@ import React, { useState, useEffect } from 'react'
 import { Reorder, useDragControls } from 'framer-motion'
 import { ArrowUp, ArrowDown, Check, GripVertical, X } from 'lucide-react'
 import type { Question } from '@/types'
+import { isOrderingItemCorrect } from '@/src/utils/answerValidation'
 
 interface QuestionProps {
   question: Question
   onAnswer: (answer: any) => void
   disabled: boolean
   showResult: boolean
+  userAnswer: any
 }
 
 const SortableItem = ({
@@ -136,7 +138,7 @@ const OrderingQuestion: React.FC<QuestionProps> = ({
             idx={idx}
             disabled={disabled}
             showResult={showResult}
-            isCorrect={item === correctOrder[idx]}
+            isCorrect={isOrderingItemCorrect(item, correctOrder[idx])}
             moveItem={(i, dir) => moveItem(i, dir)}
           />
         ))}

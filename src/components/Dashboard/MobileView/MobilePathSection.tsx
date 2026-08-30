@@ -1,6 +1,7 @@
 import type { Path } from '@/types'
 import { motion } from 'framer-motion'
 import { BookOpen, Check, Star, Lock } from 'lucide-react'
+import { isSubjectUnlocked } from '@/src/utils/pathProgress'
 
 interface SectionProps {
   path: Path
@@ -129,8 +130,7 @@ const MobilePathSection: React.FC<SectionProps> = ({
 
         {nodes.map((node, i) => {
           const isCompleted = completedSubjectIds.includes(node.id)
-          const isUnlocked =
-            i === 0 ? isPathRead : completedSubjectIds.includes(path.subjects[i - 1].id)
+          const isUnlocked = isSubjectUnlocked(i, path.subjects, completedSubjectIds, isPathRead)
           const state: 'locked' | 'current' | 'completed' = isCompleted
             ? 'completed'
             : isUnlocked

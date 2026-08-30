@@ -1,11 +1,21 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
-import { generateQuestionsForSubject } from '../../mock/mockData'
 import { Loader2 } from 'lucide-react'
-import { useSelector, useDispatch } from 'react-redux'
+import { useSelector } from 'react-redux'
 import type { RootState } from '../../store'
-import { completeQuiz } from '../../store/userSlice'
+import { useAppDispatch } from '../../store/hook'
+import { completeQuiz } from '../../store/reducers/playerReducer'
+import { populateQuestions } from '../../store/reducers/questionsReducer'
+import { questionSelector } from '../../store/selectors/questionSelectors'
+import { initializeQuizPage } from '../../asyncActions/initializeQuizPage'
+import { findPathBySubjectId } from '../../utils/paths'
 import { calculateQuizXp } from '../../utils/xp'
+import {
+  isSelectionCorrect,
+  isFillBlankCorrect,
+  isMatchingFullyCorrect,
+  isOrderingFullyCorrect,
+} from '../../utils/answerValidation'
 import DifficultySelection from './DifficultySelection/DifficultySelection'
 import FinishPopup from './FinishPopup/FinishPopup'
 import QuestionComponent from './Question/Question'
@@ -13,21 +23,20 @@ import SelectionQuestion from './QuestionTypes/SelectionQuestion'
 import FillBlankQuestion from './QuestionTypes/FillBlankQuestion'
 import MatchingQuestion from './QuestionTypes/MatchingQuestion'
 import OrderingQuestion from './QuestionTypes/OrderingQuestion'
-import { PATHS } from '@/constants'
 import { Difficulty, Question, QuestionType } from '@/types'
 
 const Quiz: React.FC = () => {
   const { subjectId } = useParams<{ subjectId: string }>()
   const navigate = useNavigate()
-  const dispatch = useDispatch()
+  const dispatch = useAppDispatch()
 
-  const user = useSelector((state: RootState) => state.user)
-  const { preferences, customPaths } = user
+  const player = useSelector((state: RootState) => state.player)
+  const { preferences, customPaths } = player
+  const questions = useSelector(questionSelector)
 
   // 1. Path/Subject Discovery Logic
   const { foundPath, foundSubject, subjectIndex } = useMemo(() => {
-    const allPaths = [...PATHS, ...customPaths]
-    const path = allPaths.find(p => p.subjects.some(s => s.id === subjectId))
+    const path = findPathBySubjectId(subjectId, customPaths)
     if (!path) return { foundPath: undefined, foundSubject: undefined, subjectIndex: -1 }
 
     const index = path.subjects.findIndex(s => s.id === subjectId)
@@ -36,7 +45,6 @@ const Quiz: React.FC = () => {
 
   // 2. Component State
   const [difficulty, setDifficulty] = useState<Difficulty | null>(null)
-  const [questions, setQuestions] = useState<Question[]>([])
   const [loading, setLoading] = useState(false)
   const [currentIndex, setCurrentIndex] = useState(0)
   const [userAnswer, setUserAnswer] = useState<any>(null)
@@ -50,32 +58,24 @@ const Quiz: React.FC = () => {
 
   // 3. Data Fetching
   useEffect(() => {
-    const fetchQuestions = async () => {
-      if (foundSubject?.questions?.length) {
-        setQuestions(foundSubject.questions)
-        return
-      }
-      if (!difficulty || !foundSubject) return
-
-      setLoading(true)
-      const allowedTypes = [
-        'multiple-choice' as QuestionType,
-        ...Object.entries(preferences.questionTypes)
-          .filter(([_, enabled]) => enabled)
-          .map(([type]) => type as QuestionType),
-      ]
-
-      const fetched = await generateQuestionsForSubject(
-        foundSubject.title,
-        difficulty,
-        allowedTypes
-      )
-      setQuestions(fetched)
-      setLoading(false)
+    if (foundSubject?.questions?.length) {
+      dispatch(populateQuestions(foundSubject.questions))
+      return
     }
+    if (!difficulty || !foundSubject) return
 
-    fetchQuestions()
-  }, [foundSubject, difficulty, preferences.questionTypes])
+    setLoading(true)
+    const allowedTypes = [
+      'multiple-choice' as QuestionType,
+      ...Object.entries(preferences.questionTypes)
+        .filter(([_, enabled]) => enabled)
+        .map(([type]) => type as QuestionType),
+    ]
+
+    dispatch(
+      initializeQuizPage({ subjectTitle: foundSubject.title, difficulty, allowedTypes })
+    ).finally(() => setLoading(false))
+  }, [foundSubject, difficulty, preferences.questionTypes, dispatch])
 
   // 4. Answer Validation Logic
   const validateAnswer = useCallback((q: Question, answer: any): boolean => {
@@ -85,22 +85,15 @@ const Quiz: React.FC = () => {
       case 'multiple-choice':
       case 'true-false':
       case 'image':
-        return answer === q.correctIndex
+        return isSelectionCorrect(answer, q.correctIndex)
       case 'fill-blank':
-        return (
-          typeof answer === 'string' &&
-          answer.toLowerCase().trim() === q.correctAnswer?.toLowerCase().trim()
-        )
+        return isFillBlankCorrect(answer, q.correctAnswer)
       case 'matching':
         if (!q.pairs) return false
-        const userMatches = answer as Record<string, string>
-        return (
-          q.pairs.length === Object.keys(userMatches).length &&
-          q.pairs.every(p => userMatches[p.left] === p.right)
-        )
+        return isMatchingFullyCorrect(q.pairs, answer as Record<string, string>)
       case 'ordering':
       case 'puzzle':
-        return JSON.stringify(answer) === JSON.stringify(q.correctOrder)
+        return isOrderingFullyCorrect(answer, q.correctOrder)
       default:
         return false
     }

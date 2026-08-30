@@ -1,60 +1,39 @@
-import React, { useEffect, useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 
 import { Loader2 } from 'lucide-react'
 import { motion } from 'framer-motion'
-import { useSelector, useDispatch } from 'react-redux'
+import { useSelector } from 'react-redux'
 import type { RootState } from '../../store'
-import { markPathRead } from '../../store/userSlice'
+import { useAppDispatch } from '../../store/hook'
+import { initializeLessonViewPage } from '../../asyncActions/initializeLessonViewPage'
+import { findPathById } from '../../utils/paths'
 import { BackButton, HeroImage, Content } from './components'
-import { PATHS } from '@/constants'
-import { generateLessonContent } from '@/src/mock/mockData'
 import { LessonContent } from '@/types'
 
 const LessonView: React.FC = () => {
   const { pathId } = useParams<{ pathId: string }>()
   const navigate = useNavigate()
-  const dispatch = useDispatch()
-  const completedSubjectIds = useSelector((state: RootState) => state.user.completedSubjectIds)
-  const customPaths = useSelector((state: RootState) => state.user.customPaths)
+  const dispatch = useAppDispatch()
+  const completedSubjectIds = useSelector((state: RootState) => state.player.completedSubjectIds)
+  const customPaths = useSelector((state: RootState) => state.player.customPaths)
 
   const [data, setData] = useState<LessonContent | null>(null)
   const [loading, setLoading] = useState(true)
   const [readingTime, setReadingTime] = useState(0)
 
   // Search in both system and custom paths
-  const path = PATHS.find(p => p.id === pathId) || customPaths.find(p => p.id === pathId)
+  const path = findPathById(pathId, customPaths)
 
   useEffect(() => {
-    if (path) {
-      // Mark as read immediately on load
-      dispatch(markPathRead(path.id))
+    if (!path) return
 
-      const fetchContent = async () => {
-        setLoading(true)
-
-        // Logic check: Is this a custom path with static content?
-        if (path.isCustom && path.introContent && path.introContent.length > 0) {
-          const staticContent: LessonContent = {
-            title: path.title,
-            content: path.introContent,
-            extraReadings: [], // Custom paths might not have extra readings logic implemented yet
-          }
-          setData(staticContent)
-        } else {
-          // It's a system path, ask AI
-          const result = await generateLessonContent(
-            path.title,
-            path.subjects.map(s => s.title)
-          )
-          setData(result)
-        }
-
-        setLoading(false)
-      }
-      fetchContent()
-    }
-  }, [pathId, dispatch, path]) // Added path to dependency array
+    setLoading(true)
+    dispatch(initializeLessonViewPage(path))
+      .unwrap()
+      .then(result => setData(result))
+      .finally(() => setLoading(false))
+  }, [pathId, dispatch, path])
 
   // Calculate reading time whenever data changes
   useEffect(() => {
