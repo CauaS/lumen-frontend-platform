@@ -91,10 +91,20 @@ export interface LessonContent {
 }
 
 export interface DailyVerse {
+  id?: number
   verse: string
   reference: string
   blessing: string
   theme: string
+  alreadyViewedToday?: boolean
+}
+
+export interface ViewDailyVerseResponse {
+  xpEarned: number
+  totalXp: number
+  currentLevel: number
+  streak: number
+  lastVerseViewedAt: string
 }
 
 export type Trail = Path

@@ -1,0 +1,150 @@
+schema: spec-driven
+
+# Project-wide context
+# Injected into OpenSpec artifact creation, apply and archive.
+
+context: |
+  This project uses a Redux-based frontend architecture.
+
+  Frontend development MUST follow the architectural standards documented in:
+  docs/FRONTEND_GUIDELINES.md
+
+  Before planning or implementing any frontend change, read and follow
+  the relevant sections of FRONTEND_GUIDELINES.md.
+
+  Architectural responsibilities:
+
+  - Components: UI rendering, presentation and user interactions.
+  - Reducers: Global domain state and synchronous state transitions.
+  - Selectors: Reading and deriving information from Redux state.
+  - Async Actions: Asynchronous workflows and page initialization.
+  - Services: External communication, APIs and persistence.
+
+  Existing Redux domains must be reused whenever appropriate:
+  achievements, dailyVerse, player, questions and trails.
+
+  Never create a new reducer simply because a new page or component
+  is being developed. Create a new reducer only when a genuinely
+  new domain is required.
+
+  New pages must evaluate whether a page initialization Async Action
+  is necessary. When applicable, follow the naming convention:
+  initialize<NOME_DA_PAGINA>Page.
+
+  Keep business logic out of presentation components.
+  Keep UI-only state local to components.
+  Do not put asynchronous operations or side effects inside reducers.
+
+  Preserve existing application behavior and follow existing project
+  conventions before introducing new abstractions.
+
+# Artifact-specific rules
+
+rules:
+  proposal:
+    - Identify the frontend domains and existing Redux structures affected by the change.
+    - Identify potential architectural impacts and avoid unnecessary new reducers or duplicated state.
+
+  specs:
+    - Describe observable application behavior and functional requirements.
+    - Keep implementation details separate from functional requirements.
+    - Identify relevant existing domains when they affect the expected behavior.
+
+  design:
+    - Follow docs/FRONTEND_GUIDELINES.md.
+    - Explain which existing reducer owns the state involved in the change.
+    - Identify new or modified Redux state properties and their responsibilities.
+    - Identify the selectors required by the components.
+    - Identify synchronous reducer actions required for state transitions.
+    - Identify Async Actions required for asynchronous workflows or page initialization.
+    - Identify Services required for external communication.
+    - Explain how parent and child components will consume Redux state.
+    - Justify any new reducer, selector file or architectural abstraction.
+    - Explicitly identify logic that must remain local to components.
+    - Define a testing strategy for every feature or architectural change.
+    - Use a balanced testing strategy covering unit, integration and component tests, as appropriate.
+    - Identify critical business rules, edge cases, failure scenarios and regression risks.
+    - Explain which behaviors must be tested at each testing level.
+    - Avoid relying exclusively on unit tests or code coverage metrics.
+
+  tasks:
+    - Break implementation into small, independently verifiable tasks.
+    - Include reducer, selector, Async Action and Service work when applicable.
+    - Include component integration tasks after the required state management work.
+    - Include tests for new or modified business rules.
+    - Include TypeScript, lint and test verification tasks.
+    - Avoid unrelated refactoring.
+    - Every implementation change involving business logic must include corresponding tests.
+    - Test tasks must cover unit tests, integration tests and component tests when applicable.
+    - Tests must validate expected behavior, edge cases, error scenarios and boundary conditions.
+    - Do not create tests merely to increase code coverage.
+    - Include regression tests when modifying existing behavior.
+    - Tests must be independently executable and deterministic.
+    - Include meaningful tests as part of implementation tasks, not as an optional final step.
+    - Include unit tests for isolated business logic and state transformations.
+    - Include integration tests for interactions between Redux, Async Actions and Services.
+    - Include component tests for rendering, user interactions and observable UI behavior.
+    - Include regression tests when modifying existing functionality.
+    - Cover success paths, failure paths, empty states, invalid inputs and boundary conditions where applicable.
+    - Do not create tests that simply reproduce implementation details.
+    - Keep tests deterministic, independent and maintainable.
+
+# Workflow operation guidance
+
+operations:
+  apply:
+    guidance:
+      - Read docs/FRONTEND_GUIDELINES.md before implementing frontend changes.
+      - Inspect existing reducers, selectors, Async Actions and Services before creating new ones.
+      - Reuse existing domain structures whenever possible.
+      - Keep components focused on presentation and interaction.
+      - Do not move UI-only state into Redux.
+      - Do not introduce business logic into reducers or external calls into components.
+      - Update or create tests when business logic is moved or modified.
+      - Run relevant tests, TypeScript checks and lint before marking tasks complete.
+      - Stop and ask for clarification when an architectural decision cannot be made safely.
+      #Testing
+      - Use Vitest as the test runner and React Testing Library for component tests.
+      - Follow the existing project test conventions and reuse existing test utilities.
+      - Prefer testing observable behavior over implementation details.
+      - Use unit tests for reducers, selectors, utilities and isolated business rules.
+      - Use integration tests to validate Redux workflows, Async Actions and Service interactions.
+      - Use React Testing Library to test components through their rendered output and user interactions.
+      - Use userEvent for simulating realistic user interactions when appropriate.
+      - Mock external dependencies at system boundaries, such as HTTP APIs.
+      - Avoid mocking internal implementation details or the component being tested.
+      - Test loading, success, error and empty states where applicable.
+      - Add regression tests for bugs and previously broken behavior.
+      - Never modify production code solely to make implementation-detail tests pass.
+      - Run relevant tests after implementation and run the full test suite when appropriate.
+      - Never report tests as passing unless they were actually executed.
+      - Report executed tests, results and relevant coverage gaps.
+
+  archive:
+    guidance:
+      - Summarize the architectural changes made.
+      - Identify new or modified reducers, selectors, Async Actions and Services.
+      - Report tests and verification results.
+      - Identify any deviations from FRONTEND_GUIDELINES.md.
+
+# Per-artifact rules (optional)
+# Add custom rules for specific artifacts.
+# Example:
+#   rules:
+#     proposal:
+#       - Keep proposals under 500 words
+#       - Always state what is out of scope
+#     tasks:
+#       - Break tasks into chunks of max 2 hours
+
+# Per-operation guidance (optional)
+# Add advisory guidance for how apply and archive work should be conducted.
+# This is separate from artifact rules above.
+# Example:
+#   operations:
+#     apply:
+#       guidance:
+#         - Keep test summaries concise
+#     archive:
+#       guidance:
+#         - Summarize the archive outcome before finishing

@@ -12,11 +12,11 @@ import LessonView from './src/components/LessonView/LessonView'
 import LevelUpOverlay from './src/components/LevelUpOverlay'
 import Profile from './src/components/Profile/Profile'
 import Quiz from './src/components/Quiz/Quiz'
-import { getDailyVerse, mockDailyVerse } from './src/mock/mockData'
 import { RootState } from './src/store'
 import type { DailyVerse } from './types'
 import { useAppDispatch } from './src/store/hook'
 import { initializeDailyVersePage } from './src/asyncActions/initializeDailyVersePage'
+import { viewDailyVerse } from './src/asyncActions/viewDailyVerse'
 import { dailyVerseSelector } from './src/store/selectors/dailyVerseSelector'
 import {
   handleClose,
@@ -34,9 +34,6 @@ const App: React.FC = () => {
   const player = useSelector((state: RootState) => state.player)
   const dailyVerse = useSelector(dailyVerseSelector);
   const [showLevelUp, setShowLevelUp] = useState(false)
-  const [showDailyVerse, setShowDailyVerse] = useState(false)
-  const [dailyVerseData, setDailyVerseData] = useState<DailyVerse | null>(null)
-  const [loadingVerse, setLoadingVerse] = useState(false)
   const [theme, setTheme] = useState<'light' | 'dark'>('dark')
   const prevLevelRef = useRef(player.level)
 
@@ -45,23 +42,19 @@ const App: React.FC = () => {
   // Trigger Daily Verse if not viewed today
   useEffect(() => {
     const checkDailyVerse = async () => {
-      const today = new Date().toISOString().split('T')[0]
-      const lastViewed = player.lastVerseViewedAt?.split('T')[0]
-
-      if (lastViewed !== today) {
-        dispatch(handleLoading(true))
-        await dispatch(initializeDailyVersePage())
-        dispatch(handleVisibility(true))
-        dispatch(handleLoading(false))
-      }
+      dispatch(handleLoading(true))
+      await dispatch(initializeDailyVersePage())
+      dispatch(handleLoading(false))
     }
 
     checkDailyVerse()
-  }, [player.lastVerseViewedAt, dispatch])
+  }, [dispatch])
 
   const handleCompleteVerse = () => {
-    dispatch(completeDailyVerse())
-    dispatch(handleComplete())
+    const verseId = dailyVerse.data?.id
+    if (verseId != null) {
+      dispatch(viewDailyVerse(verseId))
+    }
     // Navigate to dashboard as requested
     navigate('/')
   }

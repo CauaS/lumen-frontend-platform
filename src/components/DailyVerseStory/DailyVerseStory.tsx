@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react'
+﻿import React, { useState, useEffect, useCallback } from 'react'
 import { motion } from 'framer-motion'
 import { Background, ProgressBar, CloseButton, Content } from './Components'
 import { DailyVerse } from '@/types'
@@ -32,8 +32,8 @@ const DailyVerseStory: React.FC<DailyVerseStoryProps> = ({
   const streak = propStreak !== undefined ? propStreak : (player?.dailyStreak || 0) + 1
   const [currentIndex, setCurrentIndex] = useState(0)
   const [progress, setProgress] = useState(0)
-  //const [isReading, setIsReading] = useState(false)
-  const isReading = Boolean(dailyVerse?.isReading)
+  //const [isReadingAloud, setIsReading] = useState(false)
+  const isReadingAloud = Boolean(dailyVerse?.isReadingAloud)
 
   const numSlides = 2
 
@@ -107,7 +107,7 @@ const DailyVerseStory: React.FC<DailyVerseStoryProps> = ({
           currentIndex={currentIndex}
           data={data}
           streak={streak}
-          isReading={isReading}
+          isReadingAloud={isReadingAloud}
           readAloud={handleReadAloud}
           handleCompleteClick={handleCompleteClick}
         />

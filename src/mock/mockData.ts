@@ -2,11 +2,13 @@
 import { Question, LessonContent, DailyVerse } from '@/types'
 
 export const mockDailyVerse: DailyVerse = {
+  id: 1,
   verse:
     'The Lord bless you and keep you; the Lord make his face shine on you and be gracious to you.',
   reference: 'Numbers 6:24-25',
   blessing: "May you feel God's presence guiding every step of your journey today.",
   theme: 'Blessing',
+  alreadyViewedToday: false,
 }
 
 export const getMockQuestions = (subject: string): Question[] => [

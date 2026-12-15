@@ -6,6 +6,7 @@ import { findPathBySubjectId } from '../../utils/paths'
 import { INITIAL_USER, ACHIEVEMENTS } from '@/constants'
 import type { UserProfile, QuestionType, Path } from '@/types'
 import { completeDailyVerse } from './dailyVerseReducer'
+import { viewDailyVerse } from '../../asyncActions/viewDailyVerse'
 
 export const playerSlice = createSlice({
   name: 'player',
@@ -91,6 +92,14 @@ export const playerSlice = createSlice({
       state.level = level
       state.xp = xp
 
+      checkAchievements(state)
+    })
+    builder.addCase(viewDailyVerse.fulfilled, (state, action) => {
+      const { totalXp, currentLevel, streak, lastVerseViewedAt } = action.payload
+      state.xp = totalXp
+      state.level = currentLevel
+      state.dailyStreak = streak
+      state.lastVerseViewedAt = lastVerseViewedAt
       checkAchievements(state)
     })
   },

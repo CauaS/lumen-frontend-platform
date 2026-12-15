@@ -1,4 +1,4 @@
-import React from 'react'
+﻿import React from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Volume2, ChevronRight, Sparkles, Heart, Quote } from 'lucide-react'
 
@@ -10,7 +10,7 @@ interface ContentProps {
     blessing: string
   }
   streak: number
-  isReading: boolean
+  isReadingAloud: boolean
   readAloud: (e: React.MouseEvent) => void
   handleCompleteClick: (e: React.MouseEvent) => void
 }
@@ -19,7 +19,7 @@ const Content: React.FC<ContentProps> = ({
   currentIndex,
   data,
   streak,
-  isReading,
+  isReadingAloud,
   readAloud,
   handleCompleteClick,
 }) => {
@@ -40,15 +40,15 @@ const Content: React.FC<ContentProps> = ({
             <h2 className="text-2xl md:text-3xl font-serif font-bold text-white leading-relaxed text-shadow-lg">
               "{data.verse}"
             </h2>
-            <p className="text-xl font-serif text-biblical-orange italic">— {data.reference}</p>
+            <p className="text-xl font-serif text-biblical-orange italic">â€” {data.reference}</p>
 
             <div className="pt-4">
               <button
                 onClick={readAloud}
-                className={`relative z-[40] pointer-events-auto flex items-center gap-2 mx-auto px-6 py-2 rounded-full border-2 border-white/30 text-white font-bold transition-all ${isReading ? 'bg-white text-black border-white' : 'hover:bg-white/10'}`}
+                className={`relative z-[40] pointer-events-auto flex items-center gap-2 mx-auto px-6 py-2 rounded-full border-2 border-white/30 text-white font-bold transition-all ${isReadingAloud ? 'bg-white text-black border-white' : 'hover:bg-white/10'}`}
               >
-                <Volume2 className={`w-5 h-5 ${isReading ? 'animate-pulse' : ''}`} />
-                {isReading ? 'Listening...' : 'Listen'}
+                <Volume2 className={`w-5 h-5 ${isReadingAloud ? 'animate-pulse' : ''}`} />
+                {isReadingAloud ? 'Listening...' : 'Listen'}
               </button>
             </div>
           </motion.div>

@@ -12,11 +12,11 @@ import { trailsService as prodTrailsService } from './prod/trailsService'
 import { dailyVerseService as prodDailyVerseService } from './prod/dailyVerseService'
 import { playerService as prodPlayerService } from './prod/playerService'
 
-export const quizService = import.meta.env.DEV ? devQuizService : prodQuizService
-export const lessonService = import.meta.env.DEV ? devLessonService : prodLessonService
-export const achievementsService = import.meta.env.DEV
+export const quizService = import.meta.env.VITE_SERVICE_ENV === "dev" ? devQuizService : prodQuizService
+export const lessonService = import.meta.env.VITE_SERVICE_ENV === "dev" ? devLessonService : prodLessonService
+export const achievementsService = import.meta.env.VITE_SERVICE_ENV === "dev"
   ? devAchievementsService
   : prodAchievementsService
-export const trailsService = import.meta.env.DEV ? devTrailsService : prodTrailsService
-export const dailyVerseService = import.meta.env.DEV ? devDailyVerseService : prodDailyVerseService
-export const playerService = import.meta.env.DEV ? devPlayerService : prodPlayerService
+export const trailsService = import.meta.env.VITE_SERVICE_ENV === "dev" ? devTrailsService : prodTrailsService
+export const dailyVerseService = import.meta.env.VITE_SERVICE_ENV === "dev" ? devDailyVerseService : prodDailyVerseService
+export const playerService = import.meta.env.VITE_SERVICE_ENV === "dev" ? devPlayerService : prodPlayerService

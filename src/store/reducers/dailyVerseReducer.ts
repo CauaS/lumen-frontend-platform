@@ -1,12 +1,14 @@
-import { DailyVerse } from '@/types'
+﻿import { DailyVerse, ViewDailyVerseResponse } from '@/types'
 import { createSlice, PayloadAction } from '@reduxjs/toolkit'
 
 export interface DailyVerseState extends Partial<DailyVerse> {
   data?: DailyVerse | null
   isVisible: boolean
   isLoading: boolean
-  isReading: boolean
+  isReadingAloud: boolean
   isCompleted?: boolean
+  verseId?: number | null
+  viewResult?: ViewDailyVerseResponse | null
 }
 
 const initialState: DailyVerseState = {
@@ -14,11 +16,13 @@ const initialState: DailyVerseState = {
   isVisible: false,
   isLoading: false,
   isCompleted: false,
-  isReading: false,
+  isReadingAloud: false,
   verse: '',
   reference: '',
   blessing: '',
   theme: '',
+  verseId: null,
+  viewResult: null,
 }
 
 export const dailyVerseSlice = createSlice({
@@ -30,11 +34,13 @@ export const dailyVerseSlice = createSlice({
         ...state,
         ...action.payload,
         data: action.payload,
+        verseId: action.payload.id ?? null,
       }
     },
     handleClose: (state) => {
       state.isVisible = false
-      state.isReading = false
+      state.isReadingAloud = false
+      state.viewResult = null
       if (typeof window !== 'undefined' && window.speechSynthesis) {
         window.speechSynthesis.cancel()
       }
@@ -42,7 +48,8 @@ export const dailyVerseSlice = createSlice({
     handleComplete: (state) => {
       state.isVisible = false
       state.isCompleted = true
-      state.isReading = false
+      state.isReadingAloud = false
+      state.viewResult = null
       if (typeof window !== 'undefined' && window.speechSynthesis) {
         window.speechSynthesis.cancel()
       }
@@ -56,9 +63,13 @@ export const dailyVerseSlice = createSlice({
     completeDailyVerse: (state) => {
       state.isVisible = false
       state.isCompleted = true
+      state.viewResult = null
     },
-    handleReading: (state, action: PayloadAction<boolean>) => {
-      state.isReading = action.payload
+    handleReadingAloud: (state, action: PayloadAction<boolean>) => {
+      state.isReadingAloud = action.payload
+    },
+    setVerseViewResult: (state, action: PayloadAction<ViewDailyVerseResponse>) => {
+      state.viewResult = action.payload
     },
   },
 })
@@ -70,7 +81,8 @@ export const {
   handleLoading,
   handleVisibility,
   completeDailyVerse,
-  handleReading
+  handleReadingAloud,
+  setVerseViewResult,
 } = dailyVerseSlice.actions
 
 export const readAloud = (textToRead?: string) => (dispatch: any, getState: any) => {
@@ -87,15 +99,15 @@ export const readAloud = (textToRead?: string) => (dispatch: any, getState: any)
   const utterance = new SpeechSynthesisUtterance(text)
 
   utterance.onstart = () => {
-    dispatch(handleReading(true))
+    dispatch(handleReadingAloud(true))
   }
 
   utterance.onend = () => {
-    dispatch(handleReading(false))
+    dispatch(handleReadingAloud(false))
   }
 
   utterance.onerror = () => {
-    dispatch(handleReading(false))
+    dispatch(handleReadingAloud(false))
   }
 
   window.speechSynthesis.speak(utterance)
